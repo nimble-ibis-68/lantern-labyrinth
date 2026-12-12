@@ -1,12 +1,28 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Lantern Labyrinth — entrypoint for our make.fun maze-game submission.
+//
+// The game itself lives in game/ as plain static files that a desktop browser
+// can load completely offline: no CDN, no network requests, no build step.
+// You play a lantern-bearer lost in a dark, hedge-walled labyrinth. Your
+// lantern is the only light, so walls and paths fade in and out of view as
+// you move, and you must feel your way through each maze rather than seeing
+// the whole map at once.
+//
+// Every depth asks the same three things of you. First, find the golden key
+// hidden somewhere in the maze. Second, gather the moon shards scattered
+// along the side paths — they are optional, but they are how a careful run
+// outscores a merely successful one. Third, reach the locked gate and
+// escape before the guardians catch you: shadowy patrollers who drift
+// through the corridors and punish dawdling, wrong turns, and greed.
+//
+// There are five depths in all, each one larger, darker, and more heavily
+// guarded than the last, so the early mazes teach the lantern, key, and
+// shard loop while the later depths test memory and nerve under pressure.
+//
+// This file is only the hand-in step, not the game. It copies game/ and
+// screenshots/ from beside itself into the output directory and writes
+// dossier.json there — the summary the judge reads — using the vendored
+// make.fun library. The screenshots matter: the first one by name becomes
+// the cover image, so they are ordered to show the lantern-lit maze first.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -18,6 +34,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
+
+// The title we ship under; named once here so the hand-in log line below
+// always matches the name on the game's title screen and cover screenshot.
+const GAME_TITLE = 'Lantern Labyrinth';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
@@ -39,10 +59,13 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 try {
+  // buildDossier reads the copied game/ tree and screenshots/ back from the
+  // output directory, so what it summarises is exactly what gets handed in.
   writeFileSync(
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  console.log(`${GAME_TITLE}: dossier.json written to ${out}`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
